@@ -1,0 +1,3702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBIS Integration Sites Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --slate-900: #0f172a;
+    --slate-800: #1e293b;
+    --slate-700: #334155;
+    --slate-600: #475569;
+    --slate-400: #94a3b8;
+    --slate-300: #cbd5e1;
+    --slate-100: #f1f5f9;
+    --accent: #6366f1;
+    --accent-light: #818cf8;
+    --accent-glow: rgba(99,102,241,0.15);
+    --done: #10b981;
+    --done-bg: rgba(16,185,129,0.12);
+    --q1: #f59e0b;
+    --q1-bg: rgba(245,158,11,0.12);
+    --q2: #3b82f6;
+    --q2-bg: rgba(59,130,246,0.12);
+    --q3: #8b5cf6;
+    --q3-bg: rgba(139,92,246,0.12);
+    --q4: #ec4899;
+    --q4-bg: rgba(236,72,153,0.12);
+    --nohis: #ef4444;
+    --nohis-bg: rgba(239,68,68,0.12);
+    --cbb: #06b6d4;
+    --cbb-bg: rgba(6,182,212,0.12);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--slate-900);
+    color: var(--slate-300);
+    min-height: 100vh;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Header ── */
+  .header {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, #12172b 0%, #1a1f3a 60%, var(--slate-800) 100%);
+    border-bottom: 1px solid rgba(99,102,241,0.3);
+    padding: 36px 48px 28px;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 360px; height: 360px;
+    background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 68%);
+    pointer-events: none;
+  }
+  .header-inner { position: relative; z-index: 1; }
+  .header h1 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .header h1 em { font-style: normal; color: var(--accent-light); }
+  .header p { font-size: 0.875rem; color: var(--slate-400); }
+  .header-chips {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(99,102,241,0.1);
+    border: 1px solid rgba(99,102,241,0.22);
+    color: var(--accent-light);
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+    padding: 4px 12px; border-radius: 20px;
+  }
+  .chip-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-light);
+    animation: blink 2.4s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Controls bar ── */
+  .controls {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(30,41,59,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 16px 48px;
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1; min-width: 200px; max-width: 400px;
+  }
+  .search-icon {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--slate-400); pointer-events: none;
+  }
+  #searchInput {
+    width: 100%;
+    background: var(--slate-700);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #fff;
+    font-family: 'Inter', sans-serif; font-size: 0.875rem;
+    padding: 9px 14px 9px 40px;
+    border-radius: 8px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #searchInput:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  #searchInput::placeholder { color: var(--slate-400); }
+
+  .filter-select {
+    background: var(--slate-700);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #fff;
+    font-family: 'Inter', sans-serif; font-size: 0.875rem;
+    padding: 9px 34px 9px 12px;
+    border-radius: 8px; outline: none; cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    transition: border-color 0.2s;
+    min-width: 148px;
+  }
+  .filter-select:focus { border-color: var(--accent); }
+
+  .counter {
+    margin-left: auto; font-size: 0.78rem; color: var(--slate-400);
+    white-space: nowrap;
+  }
+  .counter strong { color: var(--accent-light); font-weight: 600; }
+
+  .nav-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+    color: #fff; text-decoration: none;
+    font-family: 'Inter', sans-serif; font-size: 0.875rem; font-weight: 600;
+    padding: 9px 16px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px; cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    box-shadow: 0 2px 8px rgba(99,102,241,0.25);
+  }
+  .nav-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 4px 14px rgba(99,102,241,0.4);
+  }
+  .nav-btn:active { transform: translateY(0); }
+  .nav-btn svg { flex-shrink: 0; }
+
+  /* ── Legend ── */
+  .legend {
+    position: relative; z-index: 1;
+    padding: 14px 48px;
+    background: rgba(15,23,42,0.6);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .legend-lbl {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--slate-400); margin-right: 4px;
+  }
+
+  /* ── Table area ── */
+  .table-wrap {
+    position: relative; z-index: 1;
+    padding: 28px 48px 48px;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.875rem; min-width: 640px;
+  }
+
+  thead tr {
+    background: rgba(30,41,59,0.9);
+    border-bottom: 2px solid rgba(99,102,241,0.35);
+  }
+  th {
+    text-align: left;
+    padding: 13px 16px;
+    font-size: 0.69rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--accent-light);
+    white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  th:hover { color: #e0e7ff; }
+  th .si { margin-left: 4px; opacity: 0.35; }
+  th.asc .si::after { content: ' ↑'; opacity: 1; color: var(--accent-light); }
+  th.desc .si::after { content: ' ↓'; opacity: 1; color: var(--accent-light); }
+  th:not(.asc):not(.desc) .si::after { content: ' ↕'; }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.038);
+    transition: background 0.12s;
+  }
+  tbody tr:hover { background: rgba(99,102,241,0.07); }
+  tbody tr.hidden { display: none; }
+
+  td { padding: 12px 16px; vertical-align: middle; }
+
+  .site-code {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem; font-weight: 700;
+    color: var(--accent-light); white-space: nowrap;
+  }
+  .bbis-name { font-weight: 500; color: #e2e8f0; }
+  .region-cell { color: var(--slate-300); white-space: nowrap; }
+
+  .his-badge {
+    display: inline-block;
+    background: rgba(100,116,139,0.18);
+    border: 1px solid rgba(100,116,139,0.28);
+    color: #cbd5e1;
+    font-size: 0.7rem; font-weight: 600;
+    padding: 3px 9px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.73rem; font-weight: 600;
+    padding: 4px 11px; border-radius: 20px; white-space: nowrap;
+  }
+  .status-badge::before {
+    content: ''; width: 5px; height: 5px;
+    border-radius: 50%; flex-shrink: 0;
+  }
+  .status-done  { background:var(--done-bg); color:var(--done); border:1px solid rgba(16,185,129,0.3); }
+  .status-done::before  { background:var(--done); box-shadow:0 0 5px var(--done); animation:blink 1.8s ease infinite; }
+  .status-q1    { background:var(--q1-bg);   color:var(--q1);   border:1px solid rgba(245,158,11,0.28); }
+  .status-q1::before    { background:var(--q1); }
+  .status-q2    { background:var(--q2-bg);   color:var(--q2);   border:1px solid rgba(59,130,246,0.28); }
+  .status-q2::before    { background:var(--q2); }
+  .status-q3    { background:var(--q3-bg);   color:var(--q3);   border:1px solid rgba(139,92,246,0.28); }
+  .status-q3::before    { background:var(--q3); }
+  .status-q4    { background:var(--q4-bg);   color:var(--q4);   border:1px solid rgba(236,72,153,0.28); }
+  .status-q4::before    { background:var(--q4); }
+  .status-nohis { background:var(--nohis-bg);color:var(--nohis);border:1px solid rgba(239,68,68,0.28); }
+  .status-nohis::before { background:var(--nohis); }
+  .status-cbb   { background:var(--cbb-bg);  color:var(--cbb);  border:1px solid rgba(6,182,212,0.28); }
+  .status-cbb::before   { background:var(--cbb); }
+  .status-other { background:rgba(100,116,139,0.12); color:var(--slate-400); border:1px solid rgba(100,116,139,0.2); }
+  .status-other::before { background:var(--slate-400); }
+
+  /* No results */
+  .empty { display:none; text-align:center; padding:56px 20px; color:var(--slate-400); }
+  .empty svg { opacity:0.25; margin-bottom:14px; }
+  .empty p { font-size:0.9rem; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background: var(--slate-800); }
+  ::-webkit-scrollbar-thumb { background: var(--slate-600); border-radius:3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .header, .controls, .table-wrap, .legend { padding-left:16px; padding-right:16px; }
+    .search-wrap { max-width:100%; min-width:0; flex:1 1 100%; }
+    .filter-select { flex:1; min-width:0; }
+    .counter { flex:1 1 100%; margin-left:0; text-align:right; }
+    .header h1 { font-size:1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <h1>BBIS <em>Integration</em> Sites Dashboard</h1>
+    <p>Hospital Information System &mdash; Integration Status Tracker</p>
+    <div class="header-chips">
+      <span class="chip"><span class="chip-dot"></span>Live Data</span>
+      <span class="chip">273 Sites Total</span>
+      <span class="chip">23 Regions</span>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="Search by site name, code, region, HIS..." autocomplete="off" spellcheck="false">
+  </div>
+  <select id="regionFilter" class="filter-select">
+    <option value="">All Regions</option>
+    <option value="Al Jouf">Al Jouf</option><option value="Al-Ahsa">Al-Ahsa</option><option value="Al-Baha">Al-Baha</option><option value="Asir">Asir</option><option value="Bisha">Bisha</option><option value="Eastern">Eastern</option><option value="Hafr AlBatin">Hafr AlBatin</option><option value="Hail">Hail</option><option value="Jazan">Jazan</option><option value="Jeddah">Jeddah</option><option value="Madina">Madina</option><option value="Makkah">Makkah</option><option value="Najran">Najran</option><option value="Northen Border">Northen Border</option><option value="Qassim">Qassim</option><option value="Qunfothah">Qunfothah</option><option value="Qurayat">Qurayat</option><option value="Riyadh">Riyadh</option><option value="Riyadh 1">Riyadh 1</option><option value="Riyadh 2">Riyadh 2</option><option value="Riyadh 3">Riyadh 3</option><option value="Tabuk">Tabuk</option><option value="Taif">Taif</option>
+  </select>
+  <select id="statusFilter" class="filter-select">
+    <option value="">All Statuses</option>
+    <option value="Central Blood Bank">Central Blood Bank</option><option value="Done">Done</option><option value="No HIS">No HIS</option><option value="Q1 2026">Q1 2026</option><option value="Q2 2026">Q2 2026</option><option value="Q3 2026">Q3 2026</option><option value="Q4 2026">Q4 2026</option>
+  </select>
+  <a href="reports.html" class="nav-btn" id="reportsBtn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="16" y1="13" x2="8" y2="13"/>
+      <line x1="16" y1="17" x2="8" y2="17"/>
+      <polyline points="10 9 9 9 8 9"/>
+    </svg>
+    Reports
+  </a>
+  <div class="counter">Showing <strong id="visCount">273</strong> of <strong>273</strong> sites</div>
+</div>
+
+<div class="legend">
+  <span class="legend-lbl">Status Key:</span>
+  <span class="status-badge status-done">Done</span>
+  <span class="status-badge status-q1">Q1 2026</span>
+  <span class="status-badge status-q2">Q2 2026</span>
+  <span class="status-badge status-q3">Q3 2026</span>
+  <span class="status-badge status-q4">Q4 2026</span>
+  <span class="status-badge status-nohis">No HIS</span>
+  <span class="status-badge status-cbb">Central Blood Bank</span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th data-col="0"><span>Site Code</span><span class="si"></span></th>
+        <th data-col="1"><span>BBIS Site Name</span><span class="si"></span></th>
+        <th data-col="2"><span>Region</span><span class="si"></span></th>
+        <th data-col="3"><span>HIS</span><span class="si"></span></th>
+        <th data-col="4"><span>Integration Status</span><span class="si"></span></th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      
+  <tr
+    data-name="dammam central blood bank (dammam)"
+    data-code="2001"
+    data-region="eastern"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">2001</td>
+    <td class="bbis-name">Dammam Central Blood Bank (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="king fahad specialist hospital dammam (dammam)"
+    data-code="2002"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2002</td>
+    <td class="bbis-name">King Fahad Specialist Hospital Dammam (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="dammam medical complex (dammam)"
+    data-code="2018"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2018</td>
+    <td class="bbis-name">Dammam Medical Complex (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital in dammam (dammam)"
+    data-code="2019"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2019</td>
+    <td class="bbis-name">Maternity and Children Hospital in Dammam (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince mohamed bin fahad for blood disease (dammam)"
+    data-code="2020"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2020</td>
+    <td class="bbis-name">Prince Mohamed Bin Fahad for Blood Disease (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="saud babtain heart center (dammam)"
+    data-code="2021"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2021</td>
+    <td class="bbis-name">Saud Babtain Heart Center (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al nairia general hospital (dammam)"
+    data-code="2022"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2022</td>
+    <td class="bbis-name">Al Nairia General hospital (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince sultan hospital in orairah (dammam)"
+    data-code="2023"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2023</td>
+    <td class="bbis-name">Prince Sultan Hospital in Orairah (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="bathaa general hospital (dammam)"
+    data-code="2024"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2024</td>
+    <td class="bbis-name">Bathaa General Hospital (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="bqeeq general hospital (dammam)"
+    data-code="2025"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2025</td>
+    <td class="bbis-name">Bqeeq General Hospital (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al rafeea general hospital (dammam)"
+    data-code="2026"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2026</td>
+    <td class="bbis-name">Al Rafeea General Hospital (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="safwa general hospital (dammam)"
+    data-code="2027"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2027</td>
+    <td class="bbis-name">Safwa General Hospital (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince sultan hospital in mleejah (dammam)"
+    data-code="2028"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2028</td>
+    <td class="bbis-name">Prince Sultan Hospital in Mleejah (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al qariah al-olya hospital (dammam)"
+    data-code="2029"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2029</td>
+    <td class="bbis-name">Al Qariah Al-Olya Hospital (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="salwa general hospital (dammam)"
+    data-code="2030"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2030</td>
+    <td class="bbis-name">Salwa General Hospital (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="ras tannoorah hospital (dammam)"
+    data-code="2031"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2031</td>
+    <td class="bbis-name">Ras Tannoorah Hospital (Dammam)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="jubail general hospital (jubail)"
+    data-code="2011"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2011</td>
+    <td class="bbis-name">Jubail General Hospital (Jubail)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="khafji general hospital (khafji)"
+    data-code="2012"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2012</td>
+    <td class="bbis-name">Khafji General Hospital (Khafji)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="qatif central hospital (qatif)"
+    data-code="2013"
+    data-region="eastern"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">2013</td>
+    <td class="bbis-name">Qatif Central Hospital (Qatif)</td>
+    <td>Eastern</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital (al-ahsa)"
+    data-code="2003"
+    data-region="al-ahsa"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2003</td>
+    <td class="bbis-name">Maternity And Children Hospital (Al-Ahsa)</td>
+    <td>Al-Ahsa</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-omran general hospital (al-ahsa)"
+    data-code="2004"
+    data-region="al-ahsa"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2004</td>
+    <td class="bbis-name">Al-Omran General Hospital (Al-Ahsa)</td>
+    <td>Al-Ahsa</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince saud bin jalloway hospital (al-ahsa)"
+    data-code="2015"
+    data-region="al-ahsa"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2015</td>
+    <td class="bbis-name">Prince Saud Bin Jalloway Hospital (Al-Ahsa)</td>
+    <td>Al-Ahsa</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-jafr general hospital (al-ahsa)"
+    data-code="2016"
+    data-region="al-ahsa"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2016</td>
+    <td class="bbis-name">Al-Jafr General Hospital (Al-Ahsa)</td>
+    <td>Al-Ahsa</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-oyoun city general hospital (al-ahsa)"
+    data-code="2017"
+    data-region="al-ahsa"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2017</td>
+    <td class="bbis-name">Al-Oyoun City General Hospital (Al-Ahsa)</td>
+    <td>Al-Ahsa</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king faisal general hospital (hafouf)"
+    data-code="2009"
+    data-region="al-ahsa"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2009</td>
+    <td class="bbis-name">King Faisal General hospital (Hafouf)</td>
+    <td>Al-Ahsa</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king fahad hospital (hafouf)"
+    data-code="2010"
+    data-region="al-ahsa"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2010</td>
+    <td class="bbis-name">King Fahad Hospital (Hafouf)</td>
+    <td>Al-Ahsa</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank (hafar al-batin)"
+    data-code="2005"
+    data-region="hafr albatin"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2005</td>
+    <td class="bbis-name">Central Blood Bank (Hafar Al-Batin)</td>
+    <td>Hafr AlBatin</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="central hospital (hafar al-batin)"
+    data-code="2006"
+    data-region="hafr albatin"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">2006</td>
+    <td class="bbis-name">Central Hospital (Hafar Al-Batin)</td>
+    <td>Hafr AlBatin</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children's hospital -(hafar al-batin)"
+    data-code="2007"
+    data-region="hafr albatin"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2007</td>
+    <td class="bbis-name">Maternity and Children's Hospital -(Hafar Al-Batin)</td>
+    <td>Hafr AlBatin</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king khalid general hospital (hafar al-batin)"
+    data-code="2008"
+    data-region="hafr albatin"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2008</td>
+    <td class="bbis-name">King Khalid General Hospital (Hafar Al-Batin)</td>
+    <td>Hafr AlBatin</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-qaysoma general hospital (hafar al-batin)"
+    data-code="2032"
+    data-region="hafr albatin"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2032</td>
+    <td class="bbis-name">Al-Qaysoma General Hospital (Hafar Al-Batin)</td>
+    <td>Hafr AlBatin</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-saairah general hospital (hafar al-batin)"
+    data-code="2033"
+    data-region="hafr albatin"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">2033</td>
+    <td class="bbis-name">Al-Saairah General Hospital (Hafar Al-Batin)</td>
+    <td>Hafr AlBatin</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="central bloodbank (hail)"
+    data-code="3001"
+    data-region="hail"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">3001</td>
+    <td class="bbis-name">Central BloodBank (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="king khaled hospital (hail)"
+    data-code="3002"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3002</td>
+    <td class="bbis-name">King Khaled Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="general hospital (hail)"
+    data-code="3003"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3003</td>
+    <td class="bbis-name">General Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king salman specialist hospital (hail)"
+    data-code="3004"
+    data-region="hail"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">3004</td>
+    <td class="bbis-name">King Salman Specialist Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital (hail)"
+    data-code="3005"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3005</td>
+    <td class="bbis-name">Maternity And Children Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-suliamy general hospital (hail)"
+    data-code="3045"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3045</td>
+    <td class="bbis-name">Al-Suliamy General Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-shamly general hospital (hail)"
+    data-code="3046"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3046</td>
+    <td class="bbis-name">Al-Shamly General Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="moqeq general hospital (hail)"
+    data-code="3047"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3047</td>
+    <td class="bbis-name">Moqeq General Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="baqaa general hospital (hail)"
+    data-code="3048"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3048</td>
+    <td class="bbis-name">Baqaa General Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="sumiara general hospital (hail)"
+    data-code="3049"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3049</td>
+    <td class="bbis-name">Sumiara General Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="ghazalah hospital (hail)"
+    data-code="3050"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3050</td>
+    <td class="bbis-name">Ghazalah Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-shannan hospital (hail)"
+    data-code="3051"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3051</td>
+    <td class="bbis-name">Al-Shannan Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-haat hospital (hail)"
+    data-code="3052"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3052</td>
+    <td class="bbis-name">Al-Haat Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-shaeraf hospital (hail)"
+    data-code="3053"
+    data-region="hail"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3053</td>
+    <td class="bbis-name">AL-shaeraf Hospital (Hail)</td>
+    <td>Hail</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank (qassim)"
+    data-code="3010"
+    data-region="qassim"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">3010</td>
+    <td class="bbis-name">Central Blood Bank (Qassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="king fahad specialist hospital (buraidah)"
+    data-code="3011"
+    data-region="qassim"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">3011</td>
+    <td class="bbis-name">King Fahad Specialist Hospital (Buraidah)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="buraydah central hospital (qassim)"
+    data-code="3012"
+    data-region="qassim"
+    data-his="vida "
+    data-status="q3 2026">
+    <td class="site-code">3012</td>
+    <td class="bbis-name">Buraydah Central Hospital (Qassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida </span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="king saud hospital in unaizah (qassim)"
+    data-code="3013"
+    data-region="qassim"
+    data-his="vida "
+    data-status="q3 2026">
+    <td class="site-code">3013</td>
+    <td class="bbis-name">King Saud Hospital in Unaizah (Qassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida </span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al rass general hospital (qassim)"
+    data-code="3014"
+    data-region="qassim"
+    data-his="vida "
+    data-status="q3 2026">
+    <td class="site-code">3014</td>
+    <td class="bbis-name">Al Rass General Hospital (Qassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida </span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al bukayriyah general hospital (quassim)"
+    data-code="3015"
+    data-region="qassim"
+    data-his="vida "
+    data-status="q3 2026">
+    <td class="site-code">3015</td>
+    <td class="bbis-name">Al Bukayriyah General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida </span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al mothanab general hospital (quassim)"
+    data-code="3016"
+    data-region="qassim"
+    data-his="vida "
+    data-status="q3 2026">
+    <td class="site-code">3016</td>
+    <td class="bbis-name">Al Mothanab General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida </span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital (buraidah)"
+    data-code="3017"
+    data-region="qassim"
+    data-his="vida "
+    data-status="q3 2026">
+    <td class="site-code">3017</td>
+    <td class="bbis-name">Maternity and Children Hospital (Buraidah)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida </span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-badaa general hospital (quassim)"
+    data-code="3054"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3054</td>
+    <td class="bbis-name">Al-Badaa General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="oyoun al-jawa general hospital (quassim)"
+    data-code="3055"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3055</td>
+    <td class="bbis-name">Oyoun Al-Jawa General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="qossiaba general hospital (quassim)"
+    data-code="3056"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3056</td>
+    <td class="bbis-name">Qossiaba General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="qebah general hospital (quassim)"
+    data-code="3057"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3057</td>
+    <td class="bbis-name">Qebah General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="riyadh al-khabra general hospital (quassim)"
+    data-code="3058"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3058</td>
+    <td class="bbis-name">Riyadh Al-Khabra General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="oqlah al-soqor general hospital (quassim)"
+    data-code="3059"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3059</td>
+    <td class="bbis-name">Oqlah Al-Soqor General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="dharyah general hospital (quassim)"
+    data-code="3060"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3060</td>
+    <td class="bbis-name">Dharyah General Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-asyah hospital (quassim)"
+    data-code="3061"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3061</td>
+    <td class="bbis-name">Al-Asyah Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-nabhaniah hospital (quassim)"
+    data-code="3062"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3062</td>
+    <td class="bbis-name">Al-Nabhaniah hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-qawarah hospital (quassim)"
+    data-code="3063"
+    data-region="qassim"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3063</td>
+    <td class="bbis-name">Al-Qawarah Hospital (Quassim)</td>
+    <td>Qassim</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al dawadmi general hospital (al dawadmi)"
+    data-code="3018"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3018</td>
+    <td class="bbis-name">Al Dawadmi General Hospital (Al Dawadmi)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="shaqra general hospital (shaqra)"
+    data-code="3019"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3019</td>
+    <td class="bbis-name">Shaqra General Hospital (SHAQRA)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="king khaled general hospital (majmaah)"
+    data-code="3020"
+    data-region="riyadh 2"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">3020</td>
+    <td class="bbis-name">King Khaled General Hospital (Majmaah)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="hotat sudair general hospital (hotat sudair)"
+    data-code="3021"
+    data-region="riyadh 2"
+    data-his="no his"
+    data-status="no his">
+    <td class="site-code">3021</td>
+    <td class="bbis-name">Hotat Sudair General Hospital (Hotat Sudair)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">No HIS</span></td>
+    <td><span class="status-badge status-nohis">No HIS</span></td>
+  </tr>
+  <tr
+    data-name="alzulfi general hospital (zulfi)"
+    data-code="3022"
+    data-region="riyadh 2"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">3022</td>
+    <td class="bbis-name">Alzulfi general hospital (Zulfi)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="king khaled hospital (al kharj)"
+    data-code="3023"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3023</td>
+    <td class="bbis-name">King Khaled Hospital (Al Kharj)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank(riyadh)"
+    data-code="3024"
+    data-region="riyadh"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">3024</td>
+    <td class="bbis-name">Central Blood Bank(Riyadh)</td>
+    <td>Riyadh</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="wadi al dawasir hospital (wadi al dawasir)"
+    data-code="3026"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3026</td>
+    <td class="bbis-name">Wadi Al Dawasir Hospital (Wadi Al Dawasir)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince mohammed bin abdulaziz hospital (riyadh)"
+    data-code="3027"
+    data-region="riyadh 2"
+    data-his="epic"
+    data-status="done">
+    <td class="site-code">3027</td>
+    <td class="bbis-name">Prince Mohammed Bin Abdulaziz Hospital (Riyadh)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">Epic</span></td>
+    <td><span class="status-badge status-done">Done</span></td>
+  </tr>
+  <tr
+    data-name="al yamamah hospital (riyadh)"
+    data-code="3028"
+    data-region="riyadh 2"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">3028</td>
+    <td class="bbis-name">Al Yamamah Hospital (Riyadh)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="quwayiyah hospital (quwayiyah)"
+    data-code="3030"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3030</td>
+    <td class="bbis-name">Quwayiyah Hospital (Quwayiyah)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="afif general hospital (riyadh)"
+    data-code="3031"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3031</td>
+    <td class="bbis-name">Afif General Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="hotat bani tamim hospital (riyadh)"
+    data-code="3033"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3033</td>
+    <td class="bbis-name">Hotat Bani Tamim Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al diriyah hospital (riyadh)"
+    data-code="3035"
+    data-region="riyadh 3"
+    data-his="vida"
+    data-status="q3 2026">
+    <td class="site-code">3035</td>
+    <td class="bbis-name">Al Diriyah Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Vida</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="huraymala general hospital (riyadh)"
+    data-code="3038"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3038</td>
+    <td class="bbis-name">Huraymala general hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="king saud medical city (riyadh)"
+    data-code="3025"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3025</td>
+    <td class="bbis-name">King Saud Medical City (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al iman general hospital (riyadh)"
+    data-code="3036"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3036</td>
+    <td class="bbis-name">Al Iman General Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king salman bin abdulaziz hospital (riyadh)"
+    data-code="3029"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3029</td>
+    <td class="bbis-name">King Salman Bin Abdulaziz Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al imam abdul rahman al faisal hospital (riyadh)"
+    data-code="3037"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3037</td>
+    <td class="bbis-name">Al Imam Abdul Rahman Al Faisal Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="children and delivery hospital kharj (riyadh)"
+    data-code="3064"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3064</td>
+    <td class="bbis-name">Children and Delivery Hospital Kharj (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="aflaj hospital (riyadh) "
+    data-code="3065"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3065</td>
+    <td class="bbis-name">Aflaj Hospital (Riyadh) </td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="sulayil hospital (riyadh)"
+    data-code="3066"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3066</td>
+    <td class="bbis-name">Sulayil Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="rewaydat alard hospital (riyadh)"
+    data-code="3067"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3067</td>
+    <td class="bbis-name">Rewaydat Alard Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="muzahmia hospital (riyadh)"
+    data-code="3068"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3068</td>
+    <td class="bbis-name">Muzahmia Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince salman bin mohammed general hospital dalam (riyadh)"
+    data-code="3042"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3042</td>
+    <td class="bbis-name">Prince Salman Bin Mohammed General Hospital Dalam (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="alhareq hospital (riyadh)"
+    data-code="3070"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3070</td>
+    <td class="bbis-name">Alhareq Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="khasra hospital (riyadh)"
+    data-code="3071"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3071</td>
+    <td class="bbis-name">Khasra Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="alrean hospital (riyadh)"
+    data-code="3072"
+    data-region="riyadh 1"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">3072</td>
+    <td class="bbis-name">Alrean Hospital (Riyadh)</td>
+    <td>Riyadh 1</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="tamer hospital (riyadh)"
+    data-code="3041"
+    data-region="riyadh 2"
+    data-his="no his"
+    data-status="no his">
+    <td class="site-code">3041</td>
+    <td class="bbis-name">Tamer Hospital (Riyadh)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">No HIS</span></td>
+    <td><span class="status-badge status-nohis">No HIS</span></td>
+  </tr>
+  <tr
+    data-name="arta wiah hospital (riyadh)"
+    data-code="3074"
+    data-region="riyadh 2"
+    data-his="no his"
+    data-status="no his">
+    <td class="site-code">3074</td>
+    <td class="bbis-name">Arta Wiah Hospital (Riyadh)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">No HIS</span></td>
+    <td><span class="status-badge status-nohis">No HIS</span></td>
+  </tr>
+  <tr
+    data-name="algat hospital (riyadh)"
+    data-code="3075"
+    data-region="riyadh 2"
+    data-his="no his"
+    data-status="no his">
+    <td class="site-code">3075</td>
+    <td class="bbis-name">Algat Hospital (Riyadh)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">No HIS</span></td>
+    <td><span class="status-badge status-nohis">No HIS</span></td>
+  </tr>
+  <tr
+    data-name="ramah hospital (riyadh)"
+    data-code="3043"
+    data-region="riyadh 2"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">3043</td>
+    <td class="bbis-name">Ramah Hospital (Riyadh)</td>
+    <td>Riyadh 2</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="thadig general hospital (riyadh)"
+    data-code="3077"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3077</td>
+    <td class="bbis-name">Thadig General Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="sajar hospital (riyadh)"
+    data-code="3078"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3078</td>
+    <td class="bbis-name">Sajar Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="nafy general hospital (riyadh)"
+    data-code="3079"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3079</td>
+    <td class="bbis-name">Nafy General Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="wasilan hospital (riyadh)"
+    data-code="3080"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3080</td>
+    <td class="bbis-name">Wasilan Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="alrafye hospital in jemsh (riyadh)"
+    data-code="3081"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3081</td>
+    <td class="bbis-name">Alrafye Hospital in Jemsh (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="begadih hospital (riyadh)"
+    data-code="3082"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3082</td>
+    <td class="bbis-name">Begadih Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="dharma hospital (riyadh)"
+    data-code="3044"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3044</td>
+    <td class="bbis-name">Dharma Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="marat hospital (riyadh)"
+    data-code="3084"
+    data-region="riyadh 3"
+    data-his="arcus air lean"
+    data-status="q4 2026">
+    <td class="site-code">3084</td>
+    <td class="bbis-name">Marat Hospital (Riyadh)</td>
+    <td>Riyadh 3</td>
+    <td><span class="his-badge">Arcus Air lean</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="qunfudah general hospital (qunfudah)"
+    data-code="4010"
+    data-region="qunfothah"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4010</td>
+    <td class="bbis-name">Qunfudah General Hospital (Qunfudah)</td>
+    <td>Qunfothah</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="general mazhilif (al-mudhaylif)"
+    data-code="4007"
+    data-region="qunfothah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4007</td>
+    <td class="bbis-name">General Mazhilif (Al-Mudhaylif)</td>
+    <td>Qunfothah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="qunfudah sub-central blood bank"
+    data-code="4012"
+    data-region="qunfothah"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">4012</td>
+    <td class="bbis-name">Qunfudah Sub-Central Blood Bank</td>
+    <td>Qunfothah</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="namerah general hospital (qunfudah)"
+    data-code="4013"
+    data-region="qunfothah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4013</td>
+    <td class="bbis-name">Namerah General Hospital (Qunfudah)</td>
+    <td>Qunfothah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al qunfudhah south hospital (al qunfudhah)"
+    data-code="4030"
+    data-region="qunfothah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4030</td>
+    <td class="bbis-name">Al Qunfudhah South Hospital (Al Qunfudhah)</td>
+    <td>Qunfothah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="thurayban hospital (al qunfudhah)"
+    data-code="4031"
+    data-region="qunfothah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4031</td>
+    <td class="bbis-name">Thurayban Hospital (Al Qunfudhah)</td>
+    <td>Qunfothah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank (al madinah)"
+    data-code="4009"
+    data-region="madina"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">4009</td>
+    <td class="bbis-name">Central Blood Bank (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="madinah general hospital (al madinah)"
+    data-code="4008"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4008</td>
+    <td class="bbis-name">Madinah General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="king fahad hospital (al madinah)"
+    data-code="4006"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4006</td>
+    <td class="bbis-name">King Fahad Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince abdul mohsen hospital (al-ula)"
+    data-code="4005"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4005</td>
+    <td class="bbis-name">Prince Abdul Mohsen Hospital (Al-Ula)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="yanbu general hospital (yanbu)"
+    data-code="4004"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4004</td>
+    <td class="bbis-name">Yanbu General Hospital (Yanbu)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital (al madinah)"
+    data-code="4015"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4015</td>
+    <td class="bbis-name">Maternity and Children Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="uhod general hospital (al madinah)"
+    data-code="4048"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4048</td>
+    <td class="bbis-name">Uhod General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al madinah al monawarah cardiac center (al madinah)"
+    data-code="4049"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4049</td>
+    <td class="bbis-name">Al Madinah Al Monawarah Cardiac Center (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="khayber general hospital (al madinah)"
+    data-code="4050"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4050</td>
+    <td class="bbis-name">Khayber General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="meqat general hospital (al madinah)"
+    data-code="4051"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4051</td>
+    <td class="bbis-name">Meqat General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al mahd general hospital (al madinah)"
+    data-code="4052"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4052</td>
+    <td class="bbis-name">Al Mahd General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="badr general hospital (al madinah)"
+    data-code="4053"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4053</td>
+    <td class="bbis-name">Badr General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al hinakiah general hospital (al madinah)"
+    data-code="4054"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4054</td>
+    <td class="bbis-name">Al Hinakiah General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al ais general hospital (al madinah)"
+    data-code="4055"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4055</td>
+    <td class="bbis-name">Al Ais General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="alsalam hospital (al madinah)"
+    data-code="4056"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4056</td>
+    <td class="bbis-name">Alsalam Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al ansaar hospital (al madinah)"
+    data-code="4057"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4057</td>
+    <td class="bbis-name">Al Ansaar Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al hamnah general hospital (al madinah)"
+    data-code="4058"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4058</td>
+    <td class="bbis-name">Al Hamnah General Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al haso hospital (al madinah)"
+    data-code="4059"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4059</td>
+    <td class="bbis-name">Al Haso Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="yanbu al-nakheel hospital (al madinah)"
+    data-code="4060"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4060</td>
+    <td class="bbis-name">Yanbu Al-Nakheel Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al haram emergency hospital (al madinah)"
+    data-code="4061"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4061</td>
+    <td class="bbis-name">Al Haram Emergency Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al fara valley general hospital (al madinah)"
+    data-code="4062"
+    data-region="madina"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4062</td>
+    <td class="bbis-name">Al Fara Valley general Hospital (Al Madinah)</td>
+    <td>Madina</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank (taif)"
+    data-code="4003"
+    data-region="taif"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">4003</td>
+    <td class="bbis-name">Central Blood Bank (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="king faisal medical complex (taif)"
+    data-code="4014"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4014</td>
+    <td class="bbis-name">King Faisal Medical Complex (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="king abdulaziz specialist hospital (taif)"
+    data-code="4063"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4063</td>
+    <td class="bbis-name">King Abdulaziz Specialist Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="children's hospital in taif (taif)"
+    data-code="4064"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4064</td>
+    <td class="bbis-name">Children's Hospital in Taif (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="almehani general hospital (taif)"
+    data-code="4065"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4065</td>
+    <td class="bbis-name">Almehani General Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="kherma general hospital (taif)"
+    data-code="4066"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4066</td>
+    <td class="bbis-name">Kherma General Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="maysan balhareth general hospital (taif)"
+    data-code="4067"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4067</td>
+    <td class="bbis-name">Maysan BalHareth General Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="ranyah general hospital (taif)"
+    data-code="4068"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4068</td>
+    <td class="bbis-name">Ranyah General Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="torbah general hospital (taif)"
+    data-code="4069"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4069</td>
+    <td class="bbis-name">Torbah General Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-qurei bani malek general hospital (taif)"
+    data-code="4070"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4070</td>
+    <td class="bbis-name">Al-Qurei Bani Malek General Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="sehen bani saad general hospital (taif)"
+    data-code="4071"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4071</td>
+    <td class="bbis-name">Sehen Bani Saad General Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-moyah hospital (taif)"
+    data-code="4072"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4072</td>
+    <td class="bbis-name">Al-Moyah Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="dholm general hospital (taif)"
+    data-code="4073"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4073</td>
+    <td class="bbis-name">Dholm General Hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="qia hospital in ta'if (taif)"
+    data-code="4074"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4074</td>
+    <td class="bbis-name">Qia Hospital in Ta'if (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="om al-doum hospital (taif)"
+    data-code="4075"
+    data-region="taif"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4075</td>
+    <td class="bbis-name">Om Al-Doum hospital (Taif)</td>
+    <td>Taif</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank (jeddah)"
+    data-code="4001"
+    data-region="jeddah"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">4001</td>
+    <td class="bbis-name">Central Blood Bank (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="king abdullah medical complex (jeddah)"
+    data-code="4016"
+    data-region="jeddah"
+    data-his="inter system"
+    data-status="done">
+    <td class="site-code">4016</td>
+    <td class="bbis-name">King Abdullah Medical Complex (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Inter System</span></td>
+    <td><span class="status-badge status-done">Done</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children specialized hospital (jeddah)"
+    data-code="4021"
+    data-region="jeddah"
+    data-his="inter system"
+    data-status="done">
+    <td class="site-code">4021</td>
+    <td class="bbis-name">Maternity and Children Specialized Hospital (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Inter System</span></td>
+    <td><span class="status-badge status-done">Done</span></td>
+  </tr>
+  <tr
+    data-name="king abdul aziz hospital (jeddah)"
+    data-code="4011"
+    data-region="jeddah"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4011</td>
+    <td class="bbis-name">King Abdul Aziz Hospital (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="east jeddah hospital (jeddah)"
+    data-code="4022"
+    data-region="jeddah"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4022</td>
+    <td class="bbis-name">East Jeddah Hospital (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-laith general hospital (al laith)"
+    data-code="4027"
+    data-region="jeddah"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4027</td>
+    <td class="bbis-name">Al-Laith General Hospital (Al Laith)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="rabigh general hospital (rabigh)"
+    data-code="4020"
+    data-region="jeddah"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4020</td>
+    <td class="bbis-name">Rabigh General Hospital (Rabigh)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="king fahd general hospital (jeddah)"
+    data-code="4028"
+    data-region="jeddah"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4028</td>
+    <td class="bbis-name">King Fahd General Hospital (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="children and maternity hospital in aziziyah (jeddah)"
+    data-code="4076"
+    data-region="jeddah"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4076</td>
+    <td class="bbis-name">Children and Maternity Hospital in Aziziyah (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-thagher general hospital (jeddah)"
+    data-code="4077"
+    data-region="jeddah"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4077</td>
+    <td class="bbis-name">Al-Thagher General Hospital (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="adhom general hospital (jeddah)"
+    data-code="4078"
+    data-region="jeddah"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">4078</td>
+    <td class="bbis-name">Adhom General Hospital (Jeddah)</td>
+    <td>Jeddah</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="king faisal hospital (makkah)"
+    data-code="4023"
+    data-region="makkah"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4023</td>
+    <td class="bbis-name">King Faisal Hospital (Makkah)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="king abdul aziz hospital (makkah)"
+    data-code="4024"
+    data-region="makkah"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">4024</td>
+    <td class="bbis-name">King Abdul Aziz Hospital (Makkah)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="makkah central blood bank (makkah)"
+    data-code="4025"
+    data-region="makkah"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">4025</td>
+    <td class="bbis-name">Makkah Central Blood Bank (Makkah)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="al noor specialist hospital (makkah)"
+    data-code="4019"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4019</td>
+    <td class="bbis-name">Al Noor Specialist Hospital (Makkah)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children’s of hospital (makkah)"
+    data-code="4029"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4029</td>
+    <td class="bbis-name">Maternity and children’s of hospital (Makkah)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="hera general hospital (makka)"
+    data-code="4032"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4032</td>
+    <td class="bbis-name">Hera General Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="mina emergency2 hospital (makka)"
+    data-code="4040"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4040</td>
+    <td class="bbis-name">Mina Emergency2 Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="east arafat hospital (makka)"
+    data-code="4041"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4041</td>
+    <td class="bbis-name">East Arafat Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="namira hospital (makka)"
+    data-code="4042"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4042</td>
+    <td class="bbis-name">Namira Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="jabal al rahma hospital (makka)"
+    data-code="4043"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4043</td>
+    <td class="bbis-name">Jabal Al Rahma Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="mina emergency hospital (makka)"
+    data-code="4044"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4044</td>
+    <td class="bbis-name">Mina Emergency Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="mina wadi hospital (makka)"
+    data-code="4045"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4045</td>
+    <td class="bbis-name">Mina Wadi Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="mina jisr hospital (makka)"
+    data-code="4046"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4046</td>
+    <td class="bbis-name">Mina jisr Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="mina street hospital (makka)"
+    data-code="4047"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4047</td>
+    <td class="bbis-name">Mina Street Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king abdullah medical city (specialist) (makka)"
+    data-code="4018"
+    data-region="makkah"
+    data-his="inter system"
+    data-status="q2 2026">
+    <td class="site-code">4018</td>
+    <td class="bbis-name">King Abdullah Medical City (Specialist) (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Inter System</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="khulais hospital (makka)"
+    data-code="4079"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4079</td>
+    <td class="bbis-name">Khulais Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-kamel general hospital (makka)"
+    data-code="4080"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4080</td>
+    <td class="bbis-name">Al-Kamel General Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="ajyad emergency hospital (makka)"
+    data-code="4081"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4081</td>
+    <td class="bbis-name">Ajyad Emergency Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="haram emergency hospital (makka)"
+    data-code="4082"
+    data-region="makkah"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">4082</td>
+    <td class="bbis-name">Haram Emergency Hospital (Makka)</td>
+    <td>Makkah</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king fahad hospital (tabuk)"
+    data-code="5001"
+    data-region="tabuk"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5001</td>
+    <td class="bbis-name">King Fahad Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital (tabuk)"
+    data-code="5002"
+    data-region="tabuk"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5002</td>
+    <td class="bbis-name">Maternity and Children Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king khalid central hospital (tabuk)"
+    data-code="5003"
+    data-region="tabuk"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5003</td>
+    <td class="bbis-name">King Khalid Central Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="haql general hospital (tabuk)"
+    data-code="5004"
+    data-region="tabuk"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5004</td>
+    <td class="bbis-name">Haql General Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="umluj hospital (tabuk)"
+    data-code="5005"
+    data-region="tabuk"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">5005</td>
+    <td class="bbis-name">Umluj Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al bidda general hospital (tabuk)"
+    data-code="5006"
+    data-region="tabuk"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5006</td>
+    <td class="bbis-name">Al Bidda General Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="duba general hospital (tabuk)"
+    data-code="5007"
+    data-region="tabuk"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5007</td>
+    <td class="bbis-name">Duba General Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al wajh general hospital (tabuk)"
+    data-code="5008"
+    data-region="tabuk"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5008</td>
+    <td class="bbis-name">Al Wajh General Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="taimah general hospital (tabuk)"
+    data-code="5009"
+    data-region="tabuk"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5009</td>
+    <td class="bbis-name">Taimah General Hospital (Tabuk)</td>
+    <td>Tabuk</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank in qurayyat (qurayyat)"
+    data-code="5010"
+    data-region="qurayat"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">5010</td>
+    <td class="bbis-name">Central Blood Bank in Qurayyat (Qurayyat)</td>
+    <td>Qurayat</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="prince miteb bin abdulaziz hospital (al-juf)"
+    data-code="5011"
+    data-region="al jouf"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5011</td>
+    <td class="bbis-name">Prince Miteb Bin Abdulaziz Hospital (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank (al-juf)"
+    data-code="5012"
+    data-region="al jouf"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">5012</td>
+    <td class="bbis-name">Central Blood Bank (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="womens maternity and children hospital (al-juf)"
+    data-code="5013"
+    data-region="al jouf"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5013</td>
+    <td class="bbis-name">Womens Maternity and Children Hospital (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="dumat al jandal general hospital (al-juf)"
+    data-code="5014"
+    data-region="al jouf"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5014</td>
+    <td class="bbis-name">Dumat Al Jandal General Hospital (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="tabarjal general hospital (al-juf)"
+    data-code="5015"
+    data-region="al jouf"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5015</td>
+    <td class="bbis-name">Tabarjal General Hospital (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="king abdulaziz hospital in sakaka (al-juf)"
+    data-code="5016"
+    data-region="al jouf"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5016</td>
+    <td class="bbis-name">King Abdulaziz Hospital in Sakaka (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-qrayat general hospital (al-juf)"
+    data-code="5024"
+    data-region="al jouf"
+    data-his="arcus air"
+    data-status="q1 2026">
+    <td class="site-code">5024</td>
+    <td class="bbis-name">Al-Qrayat General Hospital (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">Arcus Air</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="sawyer general hospital (al-juf)"
+    data-code="5025"
+    data-region="al jouf"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">5025</td>
+    <td class="bbis-name">Sawyer General Hospital (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-issawiya hospital (al-juf)"
+    data-code="5026"
+    data-region="al jouf"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">5026</td>
+    <td class="bbis-name">Al-Issawiya Hospital (Al-Juf)</td>
+    <td>Al Jouf</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="arar central blood bank (arar)"
+    data-code="5020"
+    data-region="northen border"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">5020</td>
+    <td class="bbis-name">Arar Central Blood Bank (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="rafha general hospital (arar)"
+    data-code="5021"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5021</td>
+    <td class="bbis-name">Rafha General Hospital (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="turaif general hospital (arar)"
+    data-code="5022"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5022</td>
+    <td class="bbis-name">Turaif General Hospital (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and childrens hospital (arar)"
+    data-code="5023"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5023</td>
+    <td class="bbis-name">Maternity and Childrens Hospital (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince abdulaziz bin mosaad bin jalloway hospital (arar)"
+    data-code="5027"
+    data-region="northen border"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">5027</td>
+    <td class="bbis-name">Prince Abdulaziz Bin Mosaad Bin Jalloway Hospital (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital in rafha (arar)"
+    data-code="5028"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5028</td>
+    <td class="bbis-name">Maternity and Children Hospital in Rafha (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="burj al shamal medical hospital in arar (arar)"
+    data-code="5029"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5029</td>
+    <td class="bbis-name">Burj Al Shamal Medical Hospital in Arar (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="judaidat arar hospital (arar)"
+    data-code="5030"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5030</td>
+    <td class="bbis-name">judaidat arar hospital (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-uwayqilah general hospital (arar)"
+    data-code="5031"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5031</td>
+    <td class="bbis-name">Al-Uwayqilah General Hospital (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-shaab general hospital (arar)"
+    data-code="5032"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5032</td>
+    <td class="bbis-name">Al-Shaab General Hospital (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince abdullah bin musaid cardiac center (arar)"
+    data-code="5033"
+    data-region="northen border"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">5033</td>
+    <td class="bbis-name">Prince Abdullah bin Musaid Cardiac Center (Arar)</td>
+    <td>Northen Border</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="asir central blood bank (asir)"
+    data-code="6001"
+    data-region="asir"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">6001</td>
+    <td class="bbis-name">Asir Central Blood Bank (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="aseer central hospital (asir)"
+    data-code="6002"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6002</td>
+    <td class="bbis-name">Aseer Central Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince faisal bin khalid oncology center (abha)"
+    data-code="6003"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6003</td>
+    <td class="bbis-name">Prince Faisal Bin Khalid Oncology Center (Abha)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital (abha)"
+    data-code="6004"
+    data-region="asir"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">6004</td>
+    <td class="bbis-name">Maternity and Children Hospital (Abha)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="khamis mushait general hospital (asir)"
+    data-code="6005"
+    data-region="asir"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">6005</td>
+    <td class="bbis-name">Khamis Mushait General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity women's hospital (khamis mushait)"
+    data-code="6006"
+    data-region="asir"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6006</td>
+    <td class="bbis-name">Maternity Women's Hospital (Khamis Mushait)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="muhayil general hospital (asir)"
+    data-code="6007"
+    data-region="asir"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">6007</td>
+    <td class="bbis-name">Muhayil General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="dhahran south general hospital (asir)"
+    data-code="6008"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6008</td>
+    <td class="bbis-name">Dhahran South General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="balsamer general hospital (asir)"
+    data-code="6009"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6009</td>
+    <td class="bbis-name">Balsamer General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al majardah general hospital (asir)"
+    data-code="6010"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6010</td>
+    <td class="bbis-name">Al Majardah General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="sarat obaida general hospital (asir)"
+    data-code="6011"
+    data-region="asir"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6011</td>
+    <td class="bbis-name">Sarat Obaida General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="uhud rufaida general hospital (asir)"
+    data-code="6012"
+    data-region="asir"
+    data-his="care ware"
+    data-status="q1 2026">
+    <td class="site-code">6012</td>
+    <td class="bbis-name">Uhud Rufaida General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Care ware</span></td>
+    <td><span class="status-badge status-q1">Q1 2026</span></td>
+  </tr>
+  <tr
+    data-name="al namas general hospital (asir)"
+    data-code="6014"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6014</td>
+    <td class="bbis-name">Al Namas General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="rijal almaa general hospital (asir)"
+    data-code="6015"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6015</td>
+    <td class="bbis-name">Rijal Almaa General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al barak general hospital (asir)"
+    data-code="6016"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6016</td>
+    <td class="bbis-name">Al Barak General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al qahma general hospital (asir)"
+    data-code="6017"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6017</td>
+    <td class="bbis-name">Al Qahma General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-farshah hospital (asir)"
+    data-code="6056"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6056</td>
+    <td class="bbis-name">Al-Farshah Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="tannumah hospital (asir)"
+    data-code="6057"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6057</td>
+    <td class="bbis-name">Tannumah Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-harjah hospital (asir)"
+    data-code="6058"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6058</td>
+    <td class="bbis-name">Al-Harjah Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="bilhamar general hospital (asir)"
+    data-code="6059"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6059</td>
+    <td class="bbis-name">Bilhamar General Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-madhah hospital (asir)"
+    data-code="6060"
+    data-region="asir"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6060</td>
+    <td class="bbis-name">Al-Madhah Hospital (Asir)</td>
+    <td>Asir</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="king abdullah hospital in bisha (bisha)"
+    data-code="6020"
+    data-region="bisha"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6020</td>
+    <td class="bbis-name">King Abdullah Hospital in Bisha (Bisha)</td>
+    <td>Bisha</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="tathleeth general hospital (bisha)"
+    data-code="6021"
+    data-region="bisha"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6021</td>
+    <td class="bbis-name">Tathleeth General Hospital (Bisha)</td>
+    <td>Bisha</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="sabt al alaya hospital (bisha)"
+    data-code="6022"
+    data-region="bisha"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6022</td>
+    <td class="bbis-name">Sabt Al Alaya Hospital (Bisha)</td>
+    <td>Bisha</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity &amp; childrens hospital (bisha)"
+    data-code="6023"
+    data-region="bisha"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6023</td>
+    <td class="bbis-name">Maternity &amp; Childrens Hospital (Bisha)</td>
+    <td>Bisha</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-bshair general (bisha)"
+    data-code="6061"
+    data-region="bisha"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6061</td>
+    <td class="bbis-name">Al-bshair General (Bisha)</td>
+    <td>Bisha</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="wadi taraj hospital ( bisha )"
+    data-code="4063"
+    data-region="bisha"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">4063</td>
+    <td class="bbis-name">Wadi Taraj Hospital ( Bisha )</td>
+    <td>Bisha</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank albaha (albaha)"
+    data-code="6025"
+    data-region="al-baha"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">6025</td>
+    <td class="bbis-name">Central Blood Bank Albaha (Albaha)</td>
+    <td>Al-Baha</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="king fahad hospital albaha (albaha)"
+    data-code="6026"
+    data-region="al-baha"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6026</td>
+    <td class="bbis-name">King Fahad Hospital Albaha (Albaha)</td>
+    <td>Al-Baha</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince meshari bin saud- general hospital (albaha)"
+    data-code="6027"
+    data-region="al-baha"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6027</td>
+    <td class="bbis-name">Prince Meshari Bin Saud- General Hospital (Albaha)</td>
+    <td>Al-Baha</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-mokhwah hospital albaha (albaha)"
+    data-code="6028"
+    data-region="al-baha"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6028</td>
+    <td class="bbis-name">Al-Mokhwah Hospital Albaha (Albaha)</td>
+    <td>Al-Baha</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-qulwah general hospital (albaha)"
+    data-code="6062"
+    data-region="al-baha"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6062</td>
+    <td class="bbis-name">Al-Qulwah General Hospital (Albaha)</td>
+    <td>Al-Baha</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-mandaq general hospital (albaha)"
+    data-code="6063"
+    data-region="al-baha"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6063</td>
+    <td class="bbis-name">Al-Mandaq General Hospital (Albaha)</td>
+    <td>Al-Baha</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-aqeeq general hospital (albaha)"
+    data-code="6064"
+    data-region="al-baha"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6064</td>
+    <td class="bbis-name">Al-Aqeeq General Hospital (Albaha)</td>
+    <td>Al-Baha</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-qara hospital (albaha)"
+    data-code="6065"
+    data-region="al-baha"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6065</td>
+    <td class="bbis-name">Al-Qara Hospital (Albaha)</td>
+    <td>Al-Baha</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="central blood bank (jazan)"
+    data-code="6030"
+    data-region="jazan"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">6030</td>
+    <td class="bbis-name">Central Blood Bank (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="king fahad central hospital (jazan)"
+    data-code="6031"
+    data-region="jazan"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">6031</td>
+    <td class="bbis-name">King Fahad Central Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="prince mohammed bin nasser hospital (jazan)"
+    data-code="6032"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6032</td>
+    <td class="bbis-name">Prince Mohammed Bin Nasser Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="jazan general hospital (jazan)"
+    data-code="6033"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6033</td>
+    <td class="bbis-name">Jazan General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="sabya general hospital (jazan)"
+    data-code="6034"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6034</td>
+    <td class="bbis-name">Sabya General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="abu arish general hospital (jazan)"
+    data-code="6035"
+    data-region="jazan"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">6035</td>
+    <td class="bbis-name">Abu Arish General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="ahad al mosaraha hospital (jazan)"
+    data-code="6036"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6036</td>
+    <td class="bbis-name">Ahad Al Mosaraha Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="samtah general hospital (jazan)"
+    data-code="6037"
+    data-region="jazan"
+    data-his="mcc"
+    data-status="q2 2026">
+    <td class="site-code">6037</td>
+    <td class="bbis-name">Samtah General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">MCC</span></td>
+    <td><span class="status-badge status-q2">Q2 2026</span></td>
+  </tr>
+  <tr
+    data-name="darb general hospital (jazan)"
+    data-code="6038"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6038</td>
+    <td class="bbis-name">Darb General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al ardah general hospital (jazan)"
+    data-code="6039"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6039</td>
+    <td class="bbis-name">Al Ardah General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="besh hospital (jazan)"
+    data-code="6040"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6040</td>
+    <td class="bbis-name">Besh Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="forsan general hospital (jazan)"
+    data-code="6041"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6041</td>
+    <td class="bbis-name">Forsan General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="damad general hospital (jazan)"
+    data-code="6042"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6042</td>
+    <td class="bbis-name">Damad General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="bani malik general hospital (jazan)"
+    data-code="6043"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6043</td>
+    <td class="bbis-name">Bani Malik General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al twal general hospital (jazan)"
+    data-code="6044"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6044</td>
+    <td class="bbis-name">Al Twal General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="jazan specialist  hospital  (jazan)"
+    data-code="6066"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6066</td>
+    <td class="bbis-name">Jazan Specialist  Hospital  (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="faifa general hospital (jazan)"
+    data-code="6067"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6067</td>
+    <td class="bbis-name">Faifa General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-mosim general hospital (jazan)"
+    data-code="6068"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6068</td>
+    <td class="bbis-name">Al-Mosim General Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-reath hospital (jazan)"
+    data-code="6069"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6069</td>
+    <td class="bbis-name">Al-Reath Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="alharth hospital (jazan)"
+    data-code="6070"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6070</td>
+    <td class="bbis-name">AlHarth Hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="al-aydaby hospital (jazan)"
+    data-code="6071"
+    data-region="jazan"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6071</td>
+    <td class="bbis-name">Al-Aydaby hospital (Jazan)</td>
+    <td>Jazan</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="najran central blood bank (najran)"
+    data-code="6050"
+    data-region="najran"
+    data-his="cbb"
+    data-status="central blood bank">
+    <td class="site-code">6050</td>
+    <td class="bbis-name">Najran Central Blood Bank (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">CBB</span></td>
+    <td><span class="status-badge status-cbb">Central Blood Bank</span></td>
+  </tr>
+  <tr
+    data-name="king khalid hospital (najran)"
+    data-code="6051"
+    data-region="najran"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6051</td>
+    <td class="bbis-name">King Khalid Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="maternity and children hospital (najran)"
+    data-code="6052"
+    data-region="najran"
+    data-his="oasis plus"
+    data-status="q4 2026">
+    <td class="site-code">6052</td>
+    <td class="bbis-name">Maternity and Children Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Oasis Plus</span></td>
+    <td><span class="status-badge status-q4">Q4 2026</span></td>
+  </tr>
+  <tr
+    data-name="najran new general hospital (najran)"
+    data-code="6053"
+    data-region="najran"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6053</td>
+    <td class="bbis-name">Najran New General Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="sharurah general hospital (najran)"
+    data-code="6054"
+    data-region="najran"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6054</td>
+    <td class="bbis-name">Sharurah General Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="habuna general hospital (najran)"
+    data-code="6055"
+    data-region="najran"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6055</td>
+    <td class="bbis-name">Habuna General Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="yadama general hospital (najran)"
+    data-code="6072"
+    data-region="najran"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6072</td>
+    <td class="bbis-name">Yadama General Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="thar general hospital (najran)"
+    data-code="6073"
+    data-region="najran"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6073</td>
+    <td class="bbis-name">Thar General Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="bader aljanoob hospital (najran)"
+    data-code="6074"
+    data-region="najran"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6074</td>
+    <td class="bbis-name">Bader Aljanoob Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="kubash general hospital (najran)"
+    data-code="6075"
+    data-region="najran"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6075</td>
+    <td class="bbis-name">Kubash General Hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+  <tr
+    data-name="west najran hospital (najran)"
+    data-code="6076"
+    data-region="najran"
+    data-his="vida plus"
+    data-status="q3 2026">
+    <td class="site-code">6076</td>
+    <td class="bbis-name">West najran hospital (Najran)</td>
+    <td>Najran</td>
+    <td><span class="his-badge">Vida Plus</span></td>
+    <td><span class="status-badge status-q3">Q3 2026</span></td>
+  </tr>
+    </tbody>
+  </table>
+  <div class="empty" id="empty">
+    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      <line x1="8" y1="11" x2="14" y2="11"/>
+    </svg>
+    <p>No sites match your search. Try adjusting your filters.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var searchInput  = document.getElementById('searchInput');
+  var regionFilter = document.getElementById('regionFilter');
+  var statusFilter = document.getElementById('statusFilter');
+  var tbody        = document.getElementById('tbody');
+  var empty        = document.getElementById('empty');
+  var visCount     = document.getElementById('visCount');
+  var table        = tbody.closest('table');
+  var rows         = Array.from(tbody.rows);
+
+  function run(){
+    var q  = searchInput.value.trim().toLowerCase();
+    var rg = regionFilter.value.toLowerCase();
+    var st = statusFilter.value.toLowerCase();
+    var n  = 0;
+    rows.forEach(function(row){
+      var show =
+        (!q  || row.dataset.name.includes(q) || row.dataset.code.includes(q) || row.dataset.region.includes(q) || row.dataset.his.includes(q) || row.dataset.status.includes(q)) &&
+        (!rg || row.dataset.region === rg) &&
+        (!st || row.dataset.status === st);
+      row.classList.toggle('hidden', !show);
+      if(show) n++;
+    });
+    visCount.textContent = n;
+    empty.style.display  = n ? 'none' : 'block';
+    table.style.display  = n ? ''     : 'none';
+  }
+
+  searchInput .addEventListener('input',  run);
+  regionFilter.addEventListener('change', run);
+  statusFilter.addEventListener('change', run);
+
+  /* Sorting */
+  var sortCol = -1, sortAsc = true;
+  document.querySelectorAll('th[data-col]').forEach(function(th){
+    th.addEventListener('click', function(){
+      var col = +th.dataset.col;
+      sortAsc = (sortCol === col) ? !sortAsc : true;
+      sortCol = col;
+      document.querySelectorAll('th[data-col]').forEach(function(h){ h.className = ''; });
+      th.className = sortAsc ? 'asc' : 'desc';
+      rows.slice().sort(function(a,b){
+        var av = a.cells[col].textContent.trim();
+        var bv = b.cells[col].textContent.trim();
+        var r  = av.localeCompare(bv, undefined, {numeric:true, sensitivity:'base'});
+        return sortAsc ? r : -r;
+      }).forEach(function(r){ tbody.appendChild(r); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
